@@ -1,0 +1,70 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(PATIENT)
+  speciality  String?
+  case      Case[]   @relation("PatientCases")
+  doctorCase  Case[] @relation("DoctorCases")
+  notification Notification[]
+  createdAt DateTime @default(now())
+}
+
+model Case {
+  id        String      @id @default(uuid())
+  patient   User        @relation("PatientCases", fields: [patientId], references: [id])
+  patientId String
+  doctorId  String?
+  title     String?
+  age       Int?
+  gender    String?
+  phone     String?
+  doctor    User?       @relation("DoctorCases", fields: [doctorId], references: [id])
+  symArray  String[]
+  symptoms  String
+  status    CaseStatus  @default(QUEUED)
+  triageResult  String?
+  createdAt DateTime    @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  doctorId  String
+  caseId    String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  doctor    User     @relation(fields: [doctorId], references: [id])
+}
+
+
+enum CaseStatus {
+  QUEUED
+  TRIAGED
+  ASSIGNED
+  COMPLETED
+}
