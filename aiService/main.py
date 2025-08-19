@@ -6,7 +6,6 @@ import requests
 from routers import pdf
 
 app = FastAPI()
-
 app.include_router(pdf.router)
 
 # OLLAMA_API_URL = "http://localhost:11434/api/generate"
