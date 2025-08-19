@@ -9,6 +9,7 @@ app = FastAPI()
 
 app.include_router(pdf.router)
 
+
 # OLLAMA_API_URL = "http://localhost:11434/api/generate"
 
 # class SymptomInput(BaseModel):
